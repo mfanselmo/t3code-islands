@@ -282,6 +282,8 @@ interface DiffPanelProps {
   visible: boolean;
   fileTreeSide?: "left" | "right" | undefined;
   defaultFileTreeOpen?: boolean | undefined;
+  singleFileView?: boolean | undefined;
+  initialSelectedFilePath?: string | null | undefined;
 }
 
 export default function DiffPanel({
@@ -292,6 +294,8 @@ export default function DiffPanel({
   visible,
   fileTreeSide = "right",
   defaultFileTreeOpen = false,
+  singleFileView = false,
+  initialSelectedFilePath = null,
 }: DiffPanelProps) {
   const gt = useGT();
   const messages = useMessages();
@@ -1048,6 +1052,25 @@ export default function DiffPanel({
     collapsed:
       collapsedDiffFileKeys.has(fileKey) || fileDiff.cacheKey?.endsWith(":pending") === true,
   }));
+  const isSingleFileView = singleFileView && fileTreeOpen;
+  const shownFilePathSet = new Set(codeViewFiles.map((entry) => entry.filePath));
+  const activeSingleFilePath = isSingleFileView
+    ? selectedTreeFilePath && shownFilePathSet.has(selectedTreeFilePath)
+      ? selectedTreeFilePath
+      : selectedFilePath && shownFilePathSet.has(selectedFilePath)
+        ? selectedFilePath
+        : initialSelectedFilePath && shownFilePathSet.has(initialSelectedFilePath)
+          ? initialSelectedFilePath
+          : (codeViewFiles[0]?.filePath ?? null)
+    : null;
+  const displayedCodeViewFiles = isSingleFileView
+    ? codeViewFiles
+        .filter((entry) => entry.filePath === activeSingleFilePath)
+        .map((entry) => ({
+          ...entry,
+          collapsed: entry.fileDiff.cacheKey?.endsWith(":pending") === true,
+        }))
+    : codeViewFiles;
   const pendingFiles = renderableFiles.filter(
     (file) => file.cacheKey?.endsWith(":pending") && isFileShown(file),
   );
@@ -1768,7 +1791,7 @@ export default function DiffPanel({
             <RefreshIcon size="sm" refreshing={isRefreshingDiff} />
           </SharedTooltipTrigger>
         )}
-        {diffFileKeys.length > 0 && (
+        {diffFileKeys.length > 0 && !isSingleFileView && (
           <SharedTooltipTrigger
             render={
               <Button
@@ -2033,16 +2056,20 @@ export default function DiffPanel({
                   }}
                 >
                   <AnnotatableCodeView
-                    key={collapseScopeKey ?? reviewSectionId}
+                    key={
+                      isSingleFileView
+                        ? `${collapseScopeKey ?? reviewSectionId}:${activeSingleFilePath ?? "none"}`
+                        : (collapseScopeKey ?? reviewSectionId)
+                    }
                     environmentId={activeThread?.environmentId}
                     projectId={activeThread?.projectId}
                     viewerRef={attachCodeView}
                     onScroll={codeViewScroll.onScroll}
                     codeViewKey={codeViewMountKey}
                     className="h-full min-h-0 overflow-auto"
-                    files={codeViewFiles}
+                    files={displayedCodeViewFiles}
                     pendingFiles={pendingFiles}
-                    renderCodeViewFooter={renderLoadingBoundary}
+                    {...(isSingleFileView ? {} : { renderCodeViewFooter: renderLoadingBoundary })}
                     sectionId={reviewSectionId}
                     sectionTitle={reviewSectionTitle}
                     composerDraftTarget={composerDraftTarget}
@@ -2089,9 +2116,9 @@ export default function DiffPanel({
                           collapsed={collapsed}
                           needsLoad={Boolean(
                             fileDiff.cacheKey?.endsWith(":pending") &&
-                            !collapsedDiffFileKeys.has(fileKey),
+                            (isSingleFileView || !collapsedDiffFileKeys.has(fileKey)),
                           )}
-                          onToggle={toggleDiffFileCollapsed}
+                          onToggle={isSingleFileView ? () => undefined : toggleDiffFileCollapsed}
                           onLoadFile={requestFile}
                         />
                       );
@@ -2124,7 +2151,11 @@ export default function DiffPanel({
                     <DiffFileTree
                       ariaLabel={gt`${{ section: reviewSectionTitle }} files`}
                       entries={fileTreeEntries}
-                      selectedPath={selectedTreeFilePath ?? selectedFilePath}
+                      selectedPath={
+                        isSingleFileView
+                          ? activeSingleFilePath
+                          : (selectedTreeFilePath ?? selectedFilePath)
+                      }
                       revealRequestId={selectedFileRevealRequestId}
                       onSelectFile={(filePath) => {
                         setSelectedTreeFilePath(filePath);

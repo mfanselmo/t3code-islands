@@ -201,6 +201,8 @@ export function IdeCodeCenterPanel(props: IdeCodeCenterPanelProps) {
               visible={true}
               fileTreeSide="left"
               defaultFileTreeOpen={true}
+              singleFileView={true}
+              initialSelectedFilePath={activeFileSurface?.relativePath ?? null}
             />
           </Suspense>
         ) : (
