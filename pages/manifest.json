@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "published": true,
+  "version": "20261218-45580571ad",
+  "commit": "45580571ad",
+  "createdAt": "2026-12-18T13:22:10Z",
+  "desktopVersions": ["*-nightly.*"],
+  "updater": 1,
+  "archive": "https://github.com/mfanselmo/t3code-islands/releases/download/islands-20261218-45580571ad/t3code-islands-20261218-45580571ad.tar.gz",
+  "sha256": "ae8f3c5d04fddf38d6aec3fabbe5f26bdc365040d366328cdf26e55358ff8b54",
+  "size": 80022450
+}
