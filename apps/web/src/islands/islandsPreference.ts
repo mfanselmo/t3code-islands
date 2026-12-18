@@ -1,37 +1,50 @@
 import { useSyncExternalStore } from "react";
 
 const ISLANDS_UI_STORAGE_KEY = "t3code:islands-ui:v1";
-const listeners = new Set<() => void>();
+const IDE_LAYOUT_STORAGE_KEY = "t3code:ide-layout:v1";
 
-function readStoredIslandsUi(): boolean {
-  if (typeof window === "undefined") return true;
+const islandsListeners = new Set<() => void>();
+const ideLayoutListeners = new Set<() => void>();
+
+function readStoredBoolean(key: string, defaultValue: boolean): boolean {
+  if (typeof window === "undefined") return defaultValue;
   try {
-    const raw = window.localStorage.getItem(ISLANDS_UI_STORAGE_KEY);
-    if (raw === null) return true;
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) return defaultValue;
     return raw !== "false" && raw !== "0";
   } catch {
-    return true;
+    return defaultValue;
   }
 }
 
-let islandsUiEnabled = readStoredIslandsUi();
+let islandsUiEnabled = readStoredBoolean(ISLANDS_UI_STORAGE_KEY, true);
+let ideLayoutEnabled = readStoredBoolean(IDE_LAYOUT_STORAGE_KEY, true);
 
 function applyIslandsAttribute(enabled: boolean): void {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.islandsUi = enabled ? "true" : "false";
 }
 
-applyIslandsAttribute(islandsUiEnabled);
+function applyIdeLayoutAttribute(enabled: boolean): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.ideLayout = enabled ? "true" : "false";
+}
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
+applyIslandsAttribute(islandsUiEnabled);
+applyIdeLayoutAttribute(ideLayoutEnabled);
+
+function subscribeIslands(listener: () => void): () => void {
+  islandsListeners.add(listener);
   return () => {
-    listeners.delete(listener);
+    islandsListeners.delete(listener);
   };
 }
 
-function getSnapshot(): boolean {
-  return islandsUiEnabled;
+function subscribeIdeLayout(listener: () => void): () => void {
+  ideLayoutListeners.add(listener);
+  return () => {
+    ideLayoutListeners.delete(listener);
+  };
 }
 
 export function setIslandsUiEnabled(enabled: boolean): void {
@@ -43,10 +56,35 @@ export function setIslandsUiEnabled(enabled: boolean): void {
   } catch {
     // Ignore storage errors in restricted contexts.
   }
-  for (const listener of listeners) listener();
+  for (const listener of islandsListeners) listener();
 }
 
 export function useIslandsUi(): readonly [boolean, (enabled: boolean) => void] {
-  const enabled = useSyncExternalStore(subscribe, getSnapshot, () => true);
+  const enabled = useSyncExternalStore(
+    subscribeIslands,
+    () => islandsUiEnabled,
+    () => true,
+  );
   return [enabled, setIslandsUiEnabled] as const;
+}
+
+export function setIdeLayoutEnabled(enabled: boolean): void {
+  if (ideLayoutEnabled === enabled) return;
+  ideLayoutEnabled = enabled;
+  applyIdeLayoutAttribute(enabled);
+  try {
+    window.localStorage.setItem(IDE_LAYOUT_STORAGE_KEY, enabled ? "true" : "false");
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+  for (const listener of ideLayoutListeners) listener();
+}
+
+export function useIdeLayout(): readonly [boolean, (enabled: boolean) => void] {
+  const enabled = useSyncExternalStore(
+    subscribeIdeLayout,
+    () => ideLayoutEnabled,
+    () => true,
+  );
+  return [enabled, setIdeLayoutEnabled] as const;
 }

@@ -105,13 +105,13 @@
 
   /* --- 2. Workspace Container (SidebarInset) --- */
   /* Chat routes: SidebarInset is the transparent sea hosting separate Chat, Terminal, and Right Panel islands */
-  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-column]) {
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-workspace-shell]) {
     background-color: var(--islands-sea) !important;
     padding: var(--islands-gap);
   }
 
-  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-column])::before,
-  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-column])::after {
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-workspace-shell])::before,
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-workspace-shell])::after {
     display: none;
   }
 
@@ -121,7 +121,7 @@
   }
 
   /* Non-chat routes (PRs, Issues, Workflows, Welcome, Empty states): wrap the whole page in a single floating island */
-  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:not(:has([data-chat-column])) {
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:not(:has([data-chat-workspace-shell])) {
     margin: var(--islands-gap);
     height: calc(100dvh - 2 * var(--islands-gap)) !important;
     min-height: 0 !important;
@@ -134,7 +134,7 @@
   }
 
   html[data-islands-ui="true"]
-    [data-slot="sidebar-inset"]:not(:has([data-chat-column])):focus-within {
+    [data-slot="sidebar-inset"]:not(:has([data-chat-workspace-shell])):focus-within {
     border-color: var(--islands-focus-border);
   }
 
@@ -275,5 +275,88 @@
   html[data-islands-ui="true"] [data-app-modal] {
     border-radius: calc(var(--islands-radius) + 2px);
     border: 1px solid var(--islands-border);
+  }
+
+  /* --- 7. 5-Part IDE Layout Islands (Center Code + Bottom Terminal | Right Chat + Bottom Others) --- */
+  html[data-islands-ui="true"] [data-ide-center-column] {
+    background-color: transparent !important;
+    overflow: visible !important;
+  }
+
+  html[data-islands-ui="true"] [data-ide-code-island] {
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border);
+    background-color: var(--islands-surface);
+    box-shadow: var(--islands-shadow);
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"] [data-ide-code-island]:focus-within {
+    border-color: var(--islands-focus-border);
+  }
+
+  html[data-islands-ui="true"] [data-ide-code-tabbar] {
+    border-bottom: 1px solid var(--islands-divider);
+  }
+
+  html[data-islands-ui="true"] [data-ide-code-tabbar] [data-active-tab="true"] {
+    background-color: color-mix(in srgb, var(--ring) 22%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 42%, transparent);
+    border-radius: 7px;
+  }
+
+  html[data-islands-ui="true"] [data-ide-right-column] {
+    margin-left: var(--islands-gap);
+    background-color: transparent !important;
+    overflow: visible !important;
+  }
+
+  html[data-islands-ui="true"] [data-ide-right-column][data-ide-others-maximized="true"] {
+    margin-left: 0;
+  }
+
+  /* Horizontal resize handle centered in the sea gap between Center Code and Right Column */
+  html[data-islands-ui="true"] [data-ide-right-column] > [role="separator"] {
+    left: calc(var(--islands-gap) * -1);
+    width: var(--islands-gap);
+  }
+
+  html[data-islands-ui="true"] [data-ide-right-column] > [role="separator"] > span {
+    left: 50%;
+    top: var(--islands-radius);
+    bottom: var(--islands-radius);
+    width: 2px;
+    border-radius: 9999px;
+  }
+
+  html[data-islands-ui="true"] [data-ide-right-column] > [role="separator"]:hover > span {
+    background-color: color-mix(in srgb, var(--ring) 70%, transparent);
+  }
+
+  html[data-islands-ui="true"] [data-ide-others-wrapper] {
+    margin-top: var(--islands-gap);
+  }
+
+  html[data-islands-ui="true"] [data-ide-others-island] {
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border);
+    background-color: var(--islands-surface);
+    box-shadow: var(--islands-shadow);
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"] [data-ide-others-island]:focus-within {
+    border-color: var(--islands-focus-border);
+  }
+}
+
+/* Fallback dividers when IDE layout is on without Islands mode */
+@media (min-width: 768px) {
+  html[data-islands-ui="false"] [data-ide-right-column] {
+    border-left: 1px solid var(--border);
+  }
+
+  html[data-islands-ui="false"] [data-ide-others-wrapper] {
+    border-top: 1px solid var(--border);
   }
 }

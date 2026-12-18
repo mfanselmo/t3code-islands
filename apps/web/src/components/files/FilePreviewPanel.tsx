@@ -196,6 +196,7 @@ interface FilePreviewPanelProps {
   onPendingChange: (relativePath: string, pending: boolean) => void;
   selectedFilePending: boolean;
   workspaceMutationId: string | null;
+  explorerSide?: "left" | "right" | undefined;
 }
 
 const MermaidFilePreview = lazy(() =>
@@ -1499,6 +1500,7 @@ function FilePreviewPanelContent({
   onPendingChange,
   selectedFilePending,
   workspaceMutationId,
+  explorerSide = "right",
 }: FilePreviewPanelProps) {
   const handlePendingChange = useStableCallback((path: string, pending: boolean) => {
     if (pending) useRightPanelStore.getState().keepFile(threadRef, path);
@@ -2028,10 +2030,31 @@ function FilePreviewPanelContent({
           )}`}
         </div>
       ) : null}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 overflow-hidden",
+          explorerSide === "left" && "flex-row-reverse",
+        )}
+      >
         <div
-          className={cn("min-w-0 flex-1 flex-col overflow-hidden", previewPath ? "flex" : "hidden")}
+          className={cn(
+            "min-w-0 flex-1 flex-col overflow-hidden",
+            previewPath || explorerSide === "left" ? "flex" : "hidden",
+          )}
         >
+          {!previewPath && explorerSide === "left" ? (
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
+              <Code2Icon className="size-7 text-muted-foreground/50" />
+              <p className="text-sm font-medium text-foreground/85">
+                <T>Select a file to view or edit</T>
+              </p>
+              <p className="max-w-xs text-xs text-muted-foreground">
+                <T>
+                  Pick any file from the project explorer on the left or click a file link in chat.
+                </T>
+              </p>
+            </div>
+          ) : null}
           {mayOpenEditor ? (
             // Panel focus lands here and passes to the editor once it attaches. sr-only keeps the
             // 1px box workspace focus needs, and clips it so clicks in the file never reach it.
@@ -2241,7 +2264,10 @@ function FilePreviewPanelContent({
           ) : null}
         </div>
         {showExplorer ? (
-          <FileExplorerPane resizable={Boolean(previewPath)}>
+          <FileExplorerPane
+            side={explorerSide}
+            resizable={Boolean(previewPath) || explorerSide === "left"}
+          >
             <div
               className="contents"
               onClick={focusEditorOnTreeRowClickOrEnter}

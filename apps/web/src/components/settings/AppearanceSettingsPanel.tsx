@@ -21,7 +21,7 @@ import {
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { useCustomThemes } from "../../hooks/useCustomThemes";
-import { useIslandsUi } from "../../islands/islandsPreference";
+import { useIdeLayout, useIslandsUi } from "../../islands/islandsPreference";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -110,6 +110,7 @@ export function AppearanceSettingsPanel() {
   const m = useMessages();
   const customThemes = useCustomThemes();
   const [islandsUiEnabled, setIslandsUiEnabled] = useIslandsUi();
+  const [ideLayoutEnabled, setIdeLayoutEnabled] = useIdeLayout();
   const [isImportThemeOpen, setIsImportThemeOpen] = useState(false);
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -187,6 +188,19 @@ export function AppearanceSettingsPanel() {
               aria-label={gt`Islands layout`}
               checked={islandsUiEnabled}
               onCheckedChange={setIslandsUiEnabled}
+            />
+          }
+        />
+
+        <SettingsRow
+          id="setting-ide-layout"
+          title={gt`IDE layout (Code center)`}
+          description={gt`Put Files and File Explorer in the center above Terminal, with Main Chat on the right above Others.`}
+          control={
+            <Switch
+              aria-label={gt`IDE layout (Code center)`}
+              checked={ideLayoutEnabled}
+              onCheckedChange={setIdeLayoutEnabled}
             />
           }
         />
