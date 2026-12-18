@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>T3 Code Islands — Custom Frontend for T3 Code</title>
+    <style>
+      :root {
+        --sea: #26282e;
+        --island: #191a1c;
+        --surface: #23252a;
+        --border: #35373d;
+        --divider: rgba(255, 255, 255, 0.08);
+        --text: #dfe1e5;
+        --muted: #868a91;
+        --accent: #3574f0;
+        --accent-soft: rgba(53, 116, 240, 0.18);
+        --accent-border: rgba(84, 138, 247, 0.42);
+        --warn-bg: #352e1d;
+        --warn-border: rgba(242, 197, 92, 0.35);
+        --warn-text: #f7d47c;
+        --radius: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--sea);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+        line-height: 1.55;
+        padding: 16px;
+      }
+
+      .shell {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 10px;
+      }
+
+      .island {
+        background: var(--island);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+      }
+
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: #b7d0ff;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 10px;
+      }
+
+      .prompt-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 12px 14px;
+        margin-top: 12px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px;
+        color: #b7d0ff;
+        overflow-x: auto;
+      }
+
+      button.copy {
+        flex: none;
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        border-radius: 7px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      button.copy:hover {
+        background: #4682fa;
+      }
+
+      pre {
+        margin: 10px 0 0;
+        padding: 12px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        overflow-x: auto;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        color: var(--text);
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      li strong {
+        color: var(--text);
+      }
+
+      .warning {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn-text);
+        border-radius: 9px;
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 13px;
+      }
+
+      a {
+        color: #6b9bfa;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        background: var(--accent-soft);
+        border: 1px solid rgba(84, 138, 247, 0.24);
+        color: #b7d0ff;
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="island">
+        <div class="header">
+          <div>
+            <h1>T3 Code Islands</h1>
+            <p>
+              Unofficial JetBrains Islands UI &amp; 5-part IDE layout custom frontend for T3 Code
+              Nightly, by Martin Anselmo.
+            </p>
+          </div>
+          <span class="badge">Unofficial · MIT Fork</span>
+        </div>
+
+        <div class="warning" style="margin-top: 14px">
+          <strong>Trust warning:</strong> A custom frontend has full access to your T3 Code desktop
+          app. It can read your conversations and projects, use your connected environments, and run
+          commands with your permissions. Only install it if you trust the source. Not affiliated
+          with or maintained by T3 Tools, Inc.
+        </div>
+      </section>
+
+      <section class="island">
+        <h2>Ask your coding agent to set it up</h2>
+        <p>
+          Paste this into T3 Code (or any coding agent) to follow the guided, confirmation-first
+          setup in <a href="./llms.txt"><code>llms.txt</code></a
+          >:
+        </p>
+        <div class="prompt-box">
+          <span id="agent-prompt"
+            >Can you set up https://mfanselmo.github.io/t3code-islands/llms.txt for me?</span
+          >
+          <button class="copy" type="button" id="copy-btn">Copy</button>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="island">
+          <h2>What’s included</h2>
+          <ul>
+            <li>
+              <strong>JetBrains Islands layout:</strong> Floating rounded panels over a cool slate
+              canvas with blue focus rims.
+            </li>
+            <li>
+              <strong>5-part IDE layout:</strong> Threads on the left, Files + File Explorer in the
+              center above Terminal, and Main Chat on the right above Others.
+            </li>
+            <li>
+              <strong>In-panel single-file Diff:</strong> Click Diff in the Code panel for a left
+              changed-files tree alongside the selected file’s diff.
+            </li>
+            <li>
+              <strong>JetBrains Islands theme:</strong> Matching Dark and Light palettes with
+              Settings toggles for both Islands and IDE layout.
+            </li>
+          </ul>
+        </section>
+
+        <section class="island">
+          <h2>Manual install</h2>
+          <p>
+            Download, inspect, and run the SHA-256-verified updater (never with <code>sudo</code>):
+          </p>
+          <pre>
+curl -fsSL -o islands-update.sh \
+  https://mfanselmo.github.io/t3code-islands/update.sh
+less islands-update.sh
+bash islands-update.sh</pre>
+          <p style="margin-top: 10px">
+            Then in T3 Code: <strong>View → Use Custom Frontend… → Browse…</strong>, pick
+            <code>~/.local/share/t3code-islands</code>, and choose <strong>Trust and Use</strong>.
+          </p>
+        </section>
+      </div>
+
+      <section class="island">
+        <div class="links">
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./update.sh">update.sh</a>
+          <a href="./theme.json">theme.json</a>
+          <a href="./manifest.json">manifest.json</a>
+          <a href="https://github.com/mfanselmo/t3code-islands">GitHub Repository</a>
+          <a href="https://github.com/mfanselmo/t3code-islands/releases">Releases</a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      document.getElementById("copy-btn")?.addEventListener("click", async () => {
+        const text = document.getElementById("agent-prompt")?.textContent ?? "";
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById("copy-btn");
+        if (btn) {
+          btn.textContent = "Copied";
+          setTimeout(() => {
+            btn.textContent = "Copy";
+          }, 1500);
+        }
+      });
+    </script>
+  </body>
+</html>

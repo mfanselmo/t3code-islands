@@ -1,0 +1,105 @@
+# T3 Code Islands: an unofficial custom frontend for the T3 Code desktop app
+
+> You are a coding agent and a person asked you to set this up. Follow the steps in order.
+
+T3 Code Islands is a fork of the T3 Code interface by Martin Anselmo
+(https://github.com/mfanselmo/t3code-islands). It is not affiliated with, endorsed by,
+or maintained by T3 Tools, Inc., so do not send its bugs to them. It brings JetBrains
+Islands styling (floating rounded panels over a slate canvas) plus a 5-part IDE layout
+(Threads on the left, Files + File Explorer and single-file Diff in the center above
+Terminal, and Main Chat on the right above Others). It needs the T3 Code Nightly app
+and is early and experimental.
+
+## 1. Ask first
+
+Show your user this warning word for word, not a summary:
+
+> A custom frontend has full access to your T3 Code desktop app. It can read your
+> conversations and projects, use your connected environments and run commands with
+> your permissions. This one is unofficial and experimental, and every update can
+> change its code. Only install it if you trust the source.
+
+Then ask these three things together:
+
+1. Install it? Stop unless the answer is an explicit yes.
+2. Also set the recommended JetBrains Islands theme? It is the dark/light palette this
+   frontend was designed with.
+3. Keep it up to date automatically? It checks at login and once a day, in the
+   background, without sudo.
+
+## 2. Install
+
+  curl -fsSL -o islands-update.sh https://mfanselmo.github.io/t3code-islands/update.sh
+
+Read the whole script and tell your user what it does. In short: it downloads a
+manifest from GitHub Pages and a release archive over HTTPS from
+https://github.com/mfanselmo/t3code-islands/releases, verifies the archive's SHA-256
+checksum, checks for symlinks and unsafe paths, and writes only inside one folder,
+`~/.local/share/t3code-islands`. It needs bash, curl, tar, and shasum or sha256sum.
+Never run it with sudo.
+
+  bash islands-update.sh
+
+It keeps a copy of itself in the install folder. Every later command is:
+
+  bash ~/.local/share/t3code-islands/.islands/update.sh [option]
+
+If it prints one of these, tell your user and stop. Do not work around it:
+
+- "not updating: build ... is for T3 Code ...": they need the Nightly app, up to date.
+- "exists but was not created by this updater": the folder is taken. Ask for another
+  folder and set `ISLANDS_FRONTEND_DIR=/absolute/path` on every command.
+- "no build is published yet": nothing was installed.
+
+## 3. Theme, if they said yes
+
+  curl -fsSL -o jetbrains-islands-theme.json https://mfanselmo.github.io/t3code-islands/theme.json
+
+It is a T3 Code theme named "JetBrains Islands": dark and light palettes plus CSS
+overrides for the Islands sea, borders, active pills, and inline code chips. Read it
+first. If you have the `t3_theme_set` tool, call it with `themeId: "jetbrains-islands"`
+and `theme` set to that JSON. Otherwise your user imports the file in
+Settings > Appearance.
+
+## 4. Automatic updates, if they said yes
+
+  bash ~/.local/share/t3code-islands/.islands/update.sh --install-schedule
+
+Without this, running the updater again updates it.
+
+## 5. The one step only your user can do
+
+Tell them exactly this:
+
+  In T3 Code: View > Use Custom Frontend… > Browse… > pick ~/.local/share/t3code-islands > Trust and Use
+
+The app reloads by itself after every later update.
+
+## 6. Finish
+
+Tell your user what you installed, and these:
+
+- Layout toggles: Settings > Appearance > "Islands layout" and "IDE layout (Code center)".
+- In-panel Diff: click the "Diff" button at the top-right of the center Code panel to view
+  a left changed-files tree alongside the selected file's diff.
+- Back to the built-in interface: View > Restore Bundled Frontend.
+- Previous version: run the updater with `--rollback`.
+- Stop automatic updates: `--remove-schedule`.
+- Remove everything: switch back first, then `--uninstall`.
+- The theme: pick another one in Settings > Appearance.
+
+## Build from source instead
+
+If the user prefers to inspect and build from source:
+
+  git clone https://github.com/mfanselmo/t3code-islands.git
+  cd t3code-islands && vp i && (cd apps/web && vp build)
+
+Then point T3 Code at `apps/web/dist` (or run `vp run dev:web` and paste the Local URL).
+
+## Platforms
+
+- macOS: supported.
+- Linux: works, but the script cannot detect the app version. Ask your user for it and
+  set `ISLANDS_DESKTOP_VERSION=<version>` on the install and schedule commands.
+- Windows: untested. The script may run in Git Bash. No schedule.
