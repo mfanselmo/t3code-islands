@@ -4896,6 +4896,7 @@ export default function ChatView(props: ChatViewProps) {
               <IdeCodeCenterPanel
                 environmentId={activeThread.environmentId}
                 threadRef={activeThreadRef}
+                serverThreadRef={routeKind === "server" ? routeThreadRef : null}
                 composerDraftTarget={composerDraftTarget}
                 projectId={activeProject.id}
                 projectName={activeProject.title}
@@ -4906,6 +4907,7 @@ export default function ChatView(props: ChatViewProps) {
                 activeFileSurface={activeIdeFileSurface}
                 pendingSurfaceIds={pendingFileSurfaceIds}
                 workspaceMutationId={filesMutationId}
+                workspaceRevision={workspaceRevision.revision}
                 diffAvailable={diffAvailable}
                 onActivateFile={activateRightPanelSurfaceStable}
                 onKeepFile={keepFileSurfaceStable}
@@ -4913,7 +4915,6 @@ export default function ChatView(props: ChatViewProps) {
                 onOpenFile={openFileSurfaceStable}
                 onAttachFile={canAttachPreviewFile ? onAttachPreviewFile : undefined}
                 onPendingChange={handleFilePendingChangeStable}
-                onOpenDiff={diffAvailable ? addDiffSurfaceStable : undefined}
               />
               {terminalDrawersElement}
             </div>

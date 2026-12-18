@@ -280,6 +280,8 @@ interface DiffPanelProps {
   composerDraftTarget: ScopedThreadRef | DraftId;
   workspaceMutationId: string | null;
   visible: boolean;
+  fileTreeSide?: "left" | "right" | undefined;
+  defaultFileTreeOpen?: boolean | undefined;
 }
 
 export default function DiffPanel({
@@ -288,6 +290,8 @@ export default function DiffPanel({
   composerDraftTarget,
   workspaceMutationId,
   visible,
+  fileTreeSide = "right",
+  defaultFileTreeOpen = false,
 }: DiffPanelProps) {
   const gt = useGT();
   const messages = useMessages();
@@ -306,10 +310,11 @@ export default function DiffPanel({
   const diffIgnoreWhitespace =
     useDiffPanelSessionStore((state) => state.ignoreWhitespace) ?? settings.diffIgnoreWhitespace;
   const [fileTreeOpen, setFileTreeOpen] = useLocalStorage(
-    DIFF_FILE_TREE_STORAGE_KEY,
-    false,
+    defaultFileTreeOpen ? "t3code.ideDiffFileTreeOpen" : DIFF_FILE_TREE_STORAGE_KEY,
+    defaultFileTreeOpen,
     Schema.Boolean,
   );
+  const [selectedTreeFilePath, setSelectedTreeFilePath] = useState<string | null>(null);
   const [hideTestFiles, setHideTestFiles] = useHideTestFiles();
   const [baseRefQuery, setBaseRefQuery] = useState("");
   const [baseRefPickerOpen, setBaseRefPickerOpen] = useState(false);
@@ -1982,7 +1987,12 @@ export default function DiffPanel({
             ) : (lazySource || renderablePatch?.kind === "files") && !workerPoolReady ? (
               <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
             ) : lazySource || renderablePatch?.kind === "files" ? (
-              <div className="flex min-h-0 flex-1 overflow-hidden">
+              <div
+                className={cn(
+                  "flex min-h-0 flex-1 overflow-hidden",
+                  fileTreeSide === "left" && "flex-row-reverse",
+                )}
+              >
                 <div
                   className="min-h-0 min-w-0 flex-1"
                   aria-keyshortcuts="Space Shift+Space"
@@ -2102,16 +2112,24 @@ export default function DiffPanel({
                 {fileTreeOpen ? (
                   <FileExplorerPane
                     resizable
-                    storageKey="t3code:diff-file-tree-width"
-                    defaultWidthFraction={0.4}
+                    side={fileTreeSide}
+                    storageKey={
+                      fileTreeSide === "left"
+                        ? "t3code.fileExplorerWidth"
+                        : "t3code:diff-file-tree-width"
+                    }
+                    {...(fileTreeSide === "left" ? {} : { defaultWidthFraction: 0.4 })}
                     resizeLabel={gt`Resize Changes files`}
                   >
                     <DiffFileTree
                       ariaLabel={gt`${{ section: reviewSectionTitle }} files`}
                       entries={fileTreeEntries}
-                      selectedPath={selectedFilePath}
+                      selectedPath={selectedTreeFilePath ?? selectedFilePath}
                       revealRequestId={selectedFileRevealRequestId}
-                      onSelectFile={revealDiffFile}
+                      onSelectFile={(filePath) => {
+                        setSelectedTreeFilePath(filePath);
+                        revealDiffFile(filePath);
+                      }}
                     />
                   </FileExplorerPane>
                 ) : null}
