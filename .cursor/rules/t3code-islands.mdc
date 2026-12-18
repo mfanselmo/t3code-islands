@@ -1,0 +1,76 @@
+---
+description: Architecture, design goals, workflow, and release rules for Martin's T3 Code Islands custom frontend fork
+alwaysApply: true
+---
+
+# T3 Code Islands — Fork Rules & Conventions
+
+This repository (`mfanselmo/t3code-islands`) is a custom frontend fork of `pingdotgg/t3code` built
+to run inside the installed **T3 Code (Nightly)** desktop app via **View → Use Custom Frontend…**.
+
+## Core Architecture & Rebase Hygiene
+
+- **Keep upstream diffs minimal.** Put custom code, styles, state, and components inside
+  `apps/web/src/islands/`, `pages/`, and `scripts/` whenever possible. Keep edits to upstream files
+  tiny and surgical so rebasing onto new `v<version>` Nightly tags stays conflict-free.
+- **Never touch upstream `AGENTS.md` or `CLAUDE.md`** for fork-specific notes; keep them here and
+  in `.claude/skills/t3code-islands/SKILL.md`.
+- **Never push to `upstream`** (`pingdotgg/t3code`, push URL is locked to `no_push`). Push fork work
+  to `origin` (`git@github.com:mfanselmo/t3code-islands.git`).
+- **Keep desktop-bridge invariants intact:** leave `VITE_HTTP_URL` and `VITE_WS_URL` unset, keep
+  desktop hash routing intact, and keep asset URLs relative to origin (`apps/web/dist/index.html`).
+
+## Design & Layout Goals
+
+1. **JetBrains Islands UI (`apps/web/src/islands/islands.css`):**
+   - Floating rounded panels (`11px` radius, `1px` crisp rim, `7px` sea gutters) framed over a
+     slate-charcoal outer sea (`#26282e` dark / `#ebecf0` light) with deep obsidian island interiors
+     (`#191a1c` dark / `#ffffff` light).
+   - Active `:focus-within` islands get a subtle JetBrains Blue (`#3574f0` / `#548af7`) border
+     highlight; active tabs and selections use JetBrains Blue pill styling.
+   - Compact `40px` island headers vertically aligned with macOS traffic lights (`y = 26px` center).
+   - Minimal horizontal/bottom padding in the main thread view (`12px` timeline gutters, `10px`
+     composer gutters, `--chat-content-max-width: 100%`, `scrollbar-gutter: auto`).
+2. **5-Part IDE Layout (`IdeCodeCenterPanel.tsx`, `IdeRightColumnShell.tsx`, `ChatView.tsx`):**
+   - **Left:** Threads sidebar.
+   - **Center Top:** Files + File Explorer (file explorer on the **left** via `explorerSide="left"`),
+     with a top file tab bar and an in-panel **Diff** toggle button.
+   - **In-Panel Diff:** Clicking **Diff** switches the center Code island to `DiffPanel` with
+     `fileTreeSide="left"`, `defaultFileTreeOpen={true}`, and `singleFileView={true}` — changed-files
+     tree on the left and ONLY the selected file’s expanded diff on the right (no redundant stacked
+     changed-files list).
+   - **Center Bottom:** Terminal drawer beneath the Code island (`data-terminal-host-column`).
+   - **Right Top:** Main Chat (resizable horizontally from its left gutter).
+   - **Right Bottom:** Others (Diff, Browser, PRs, Issues, Device, Subagents, Side Chat, panel
+     Terminals) stacked beneath Main Chat with a vertical resize handle when open; Main Chat takes
+     full height when Others is closed.
+3. **Settings Toggles & Theme:**
+   - Keep both **Islands layout** and **IDE layout (Code center)** toggles in **Settings → Appearance**
+     (`islandsPreference.ts`, both default `true`).
+   - Keep `pages/theme.json` and `apps/web/src/islands/jetbrainsIslandsTheme.ts` in sync whenever
+     updating the `jetbrains-islands` theme colors or CSS.
+
+## Local Workflow & Linting
+
+- Ensure Vite+ is on `PATH` (`~/.local/share/vite-plus/bin` / `source ~/.config/vite-plus/env`).
+- Live hot-reload in desktop app: `vp run dev:web` and load `http://127.0.0.1:5733` via **View → Use
+  Custom Frontend…** (never open `dev:web` in a standalone browser — it has no backend).
+- Built folder for desktop app: run `cd apps/web && vp build` after UI edits so
+  `/Users/buda/projects/t3code-custom-frontend/apps/web/dist` reloads automatically.
+- Respect repo lint rules before committing: wrap JSX copy in `<T>` or `` gt`...` `` (i18n), avoid
+  native `title` tooltips (use `SharedTooltipTrigger`), don’t restyle `<Button>` typography/color
+  classes (`shadcn/no-restyle`), and satisfy `exactOptionalPropertyTypes: true`.
+- Local upstream sync: `./scripts/update-custom-frontend.sh` (daily LaunchAgent installed at
+  `~/Library/LaunchAgents/local.t3code-custom-frontend.update.plist`; keep repo outside `~/Desktop`
+  so macOS TCC allows background LaunchAgent runs).
+
+## Publishing Policy (Important!)
+
+- **Releases are manual — do not auto-publish on every commit.** Pushing to `origin main` only
+  deploys GitHub Pages when `pages/**` changes.
+- **Every few commits** (roughly every 3–5 meaningful UI commits since the last commit touching
+  `pages/manifest.json`), **proactively ask the user** if they want to publish a new release.
+- When they say yes, run `./scripts/publish-release.sh` (builds `apps/web` with
+  `T3CODE_WEB_SOURCEMAP=false`, creates the GitHub Release `.tar.gz`, updates `pages/manifest.json`
+  with the SHA-256), then commit and push `pages/manifest.json` so GitHub Pages updates
+  `https://mfanselmo.github.io/t3code-islands/`.
