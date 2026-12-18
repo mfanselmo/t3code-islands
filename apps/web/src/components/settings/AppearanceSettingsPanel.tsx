@@ -21,6 +21,7 @@ import {
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { useCustomThemes } from "../../hooks/useCustomThemes";
+import { useIslandsUi } from "../../islands/islandsPreference";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -108,6 +109,7 @@ export function AppearanceSettingsPanel() {
   const gt = useGT();
   const m = useMessages();
   const customThemes = useCustomThemes();
+  const [islandsUiEnabled, setIslandsUiEnabled] = useIslandsUi();
   const [isImportThemeOpen, setIsImportThemeOpen] = useState(false);
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -176,6 +178,19 @@ export function AppearanceSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
+        <SettingsRow
+          id="setting-islands-ui"
+          title={gt`Islands layout`}
+          description={gt`Float the sidebar, chat, right panel, and terminal as rounded JetBrains-style islands.`}
+          control={
+            <Switch
+              aria-label={gt`Islands layout`}
+              checked={islandsUiEnabled}
+              onCheckedChange={setIslandsUiEnabled}
+            />
+          }
+        />
+
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
           description={gt`Adjust the contrast of colors and borders across the interface.`}

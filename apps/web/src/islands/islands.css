@@ -1,0 +1,279 @@
+/*
+ * JetBrains Islands layout for T3 Code desktop/web.
+ *
+ * Scoped under `html[data-islands-ui="true"]` on desktop viewports (`>= 768px`)
+ * so mobile keeps its edge-to-edge layout and users can toggle Islands off
+ * cleanly in Settings -> Appearance.
+ */
+
+@media (min-width: 768px) {
+  html[data-islands-ui="true"] {
+    --islands-gap: 7px;
+    --islands-radius: 11px;
+    /* Sea (outer frame + gutters between floating islands).
+       Custom themes like JetBrains Islands override `--islands-sea` directly;
+       other themes derive a subtle elevated/recessed canvas tone automatically. */
+    --islands-sea: color-mix(in srgb, var(--app-chrome-background) 93%, var(--foreground));
+    --islands-surface: var(--background);
+    --islands-sidebar-surface: var(--sidebar);
+    --islands-border: color-mix(in srgb, var(--border) 92%, var(--foreground) 8%);
+    --islands-divider: color-mix(in srgb, var(--border) 78%, transparent);
+    --islands-focus-border: color-mix(in srgb, var(--ring) 60%, var(--islands-border));
+    --islands-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+
+    /* Compact JetBrains-style header aligned vertically with macOS traffic lights (center y=26px). */
+    --workspace-topbar-height: 40px;
+    --workspace-controls-top: var(--islands-gap);
+    --workspace-controls-right: calc(env(safe-area-inset-right) + var(--islands-gap) + 0.75rem);
+  }
+
+  html.dark[data-islands-ui="true"] {
+    --islands-sea: color-mix(in srgb, var(--app-chrome-background) 90%, white);
+    --islands-border: color-mix(in srgb, var(--border) 88%, white 12%);
+    --islands-divider: color-mix(in srgb, var(--border) 85%, transparent);
+    --islands-focus-border: color-mix(in srgb, var(--ring) 62%, var(--islands-border));
+    --islands-shadow: 0 1px 3px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 3%);
+  }
+
+  /* Outer window shell painted with the Islands sea color */
+  html[data-islands-ui="true"] body,
+  html[data-islands-ui="true"] [data-slot="sidebar-wrapper"] {
+    background-color: var(--islands-sea) !important;
+  }
+
+  /* --- 1. Left Sidebar Island --- */
+  html[data-islands-ui="true"]
+    [data-slot="sidebar"][data-side="left"]
+    [data-slot="sidebar-container"] {
+    padding: var(--islands-gap) 0 var(--islands-gap) var(--islands-gap);
+    border-right: none !important;
+    background-color: transparent !important;
+  }
+
+  html[data-islands-ui="true"]
+    [data-slot="sidebar"][data-side="left"][data-state="collapsed"]
+    [data-slot="sidebar-container"] {
+    padding: 0;
+  }
+
+  html[data-islands-ui="true"] [data-slot="sidebar"][data-side="left"] [data-slot="sidebar-inner"] {
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border);
+    background-color: var(--islands-sidebar-surface);
+    box-shadow: var(--islands-shadow);
+    overflow: hidden;
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"]
+    [data-slot="sidebar"][data-side="left"]
+    [data-slot="sidebar-inner"]:focus-within {
+    border-color: var(--islands-focus-border);
+  }
+
+  /* Clean divider under the sidebar island header */
+  html[data-islands-ui="true"] [data-slot="sidebar-inner"] > .drag-region,
+  html[data-islands-ui="true"] [data-slot="sidebar-inner"] > div:first-child {
+    border-bottom: 1px solid var(--islands-divider);
+  }
+
+  /* Sidebar resize rail centered inside the sea gap between Sidebar & Main islands */
+  html[data-islands-ui="true"] [data-slot="sidebar"][data-side="left"] [data-slot="sidebar-rail"] {
+    right: calc(var(--islands-gap) * -1) !important;
+    width: var(--islands-gap) !important;
+    transform: none !important;
+    background-color: transparent !important;
+  }
+
+  html[data-islands-ui="true"]
+    [data-slot="sidebar"][data-side="left"]
+    [data-slot="sidebar-rail"]::after {
+    left: 50% !important;
+    top: calc(var(--islands-gap) + var(--islands-radius));
+    bottom: calc(var(--islands-gap) + var(--islands-radius));
+    width: 2px;
+    border-radius: 9999px;
+    transform: translateX(-50%);
+    transition: background-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"]
+    [data-slot="sidebar"][data-side="left"]
+    [data-slot="sidebar-rail"]:hover::after {
+    background-color: color-mix(in srgb, var(--ring) 70%, transparent);
+  }
+
+  /* --- 2. Workspace Container (SidebarInset) --- */
+  /* Chat routes: SidebarInset is the transparent sea hosting separate Chat, Terminal, and Right Panel islands */
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-column]) {
+    background-color: var(--islands-sea) !important;
+    padding: var(--islands-gap);
+  }
+
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-column])::before,
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:has([data-chat-column])::after {
+    display: none;
+  }
+
+  html[data-islands-ui="true"] [data-chat-workspace-shell] {
+    background-color: transparent !important;
+    overflow: visible !important;
+  }
+
+  /* Non-chat routes (PRs, Issues, Workflows, Welcome, Empty states): wrap the whole page in a single floating island */
+  html[data-islands-ui="true"] [data-slot="sidebar-inset"]:not(:has([data-chat-column])) {
+    margin: var(--islands-gap);
+    height: calc(100dvh - 2 * var(--islands-gap)) !important;
+    min-height: 0 !important;
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border);
+    background-color: var(--islands-surface);
+    box-shadow: var(--islands-shadow);
+    overflow: hidden;
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"]
+    [data-slot="sidebar-inset"]:not(:has([data-chat-column])):focus-within {
+    border-color: var(--islands-focus-border);
+  }
+
+  /* --- 3. Main Chat Island --- */
+  html[data-islands-ui="true"] [data-chat-column] {
+    background-color: transparent !important;
+    overflow: visible !important;
+  }
+
+  html[data-islands-ui="true"] [data-chat-column-maximized-away="true"] {
+    overflow: hidden !important;
+  }
+
+  html[data-islands-ui="true"] [data-chat-main-island] {
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border);
+    background-color: var(--islands-surface);
+    box-shadow: var(--islands-shadow);
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"] [data-chat-main-island]:focus-within {
+    border-color: var(--islands-focus-border);
+  }
+
+  /* Header inside the Chat Island: reset --workspace-controls-top to 0 so absolute header controls center properly */
+  html[data-islands-ui="true"] [data-chat-header] {
+    --workspace-controls-top: 0px;
+    border-bottom: 1px solid var(--islands-divider);
+  }
+
+  /* --- 4. Bottom Terminal Drawer Island --- */
+  html[data-islands-ui="true"] aside[data-thread-terminal-drawer][data-terminal-owner="drawer"] {
+    margin-top: var(--islands-gap);
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border) !important;
+    background-color: var(--terminal-background, var(--islands-surface));
+    box-shadow: var(--islands-shadow);
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"]
+    aside[data-thread-terminal-drawer][data-terminal-owner="drawer"]:focus-within {
+    border-color: var(--islands-focus-border) !important;
+  }
+
+  /* --- 5. Right Panel Island (Files / Diff / Browser / PR / Terminal tab) --- */
+  html[data-islands-ui="true"] [data-preview-panel-mode="inline"] {
+    background-color: transparent !important;
+    border-left: none !important;
+    margin-left: var(--islands-gap);
+    overflow: visible !important;
+  }
+
+  html[data-islands-ui="true"]
+    [data-preview-panel-mode="inline"][data-workspace-unavailable="true"] {
+    margin-left: 0 !important;
+  }
+
+  html[data-islands-ui="true"]
+    [data-preview-panel-mode="inline"][data-preview-panel-maximized="true"] {
+    margin-left: 0 !important;
+  }
+
+  html[data-islands-ui="true"] [data-preview-panel-mode="inline"] > div:not([role="separator"]) {
+    border-radius: var(--islands-radius);
+    border: 1px solid var(--islands-border);
+    background-color: var(--islands-surface);
+    box-shadow: var(--islands-shadow);
+    overflow: hidden;
+    transition: border-color 140ms ease;
+  }
+
+  html[data-islands-ui="true"]
+    [data-preview-panel-mode="inline"][data-workspace-unavailable="true"]
+    > div:not([role="separator"]) {
+    border-width: 0;
+    box-shadow: none;
+  }
+
+  html[data-islands-ui="true"]
+    [data-preview-panel-mode="inline"]:focus-within
+    > div:not([role="separator"]) {
+    border-color: var(--islands-focus-border);
+  }
+
+  /* Right panel resize handle centered in the sea gap */
+  html[data-islands-ui="true"] [data-preview-panel-mode="inline"] > [role="separator"] {
+    left: calc(var(--islands-gap) * -1);
+    width: var(--islands-gap);
+  }
+
+  html[data-islands-ui="true"] [data-preview-panel-mode="inline"] > [role="separator"] > span {
+    left: 50%;
+    top: var(--islands-radius);
+    bottom: var(--islands-radius);
+    width: 2px;
+    border-radius: 9999px;
+  }
+
+  html[data-islands-ui="true"]
+    [data-preview-panel-mode="inline"]
+    > [role="separator"]:hover
+    > span {
+    background-color: color-mix(in srgb, var(--ring) 70%, transparent);
+  }
+
+  /* Right Panel Tabbar divider + JetBrains Islands pill active tab */
+  html[data-islands-ui="true"] [data-right-panel-tabbar] {
+    border-bottom: 1px solid var(--islands-divider);
+  }
+
+  html[data-islands-ui="true"] [data-right-panel-tabbar] [data-active-tab="true"] {
+    background-color: color-mix(in srgb, var(--ring) 22%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 42%, transparent);
+    border-radius: 7px;
+  }
+
+  /* --- 6. JetBrains Islands UI Polish (Composer, User Message Bubble, Sidebar Rows) --- */
+  html[data-islands-ui="true"] [data-user-message-bubble] {
+    border: 1px solid var(--islands-divider);
+    border-radius: 10px;
+  }
+
+  html[data-islands-ui="true"] [data-slot="composer-host"] {
+    border-radius: 10px;
+    border-color: var(--islands-border);
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  html[data-islands-ui="true"] [data-slot="composer-host"]:focus-within {
+    border-color: color-mix(in srgb, var(--ring) 70%, var(--islands-border));
+  }
+
+  /* Modals (Settings, Usage) sit cleanly as rounded islands */
+  html[data-islands-ui="true"] [data-app-modal] {
+    border-radius: calc(var(--islands-radius) + 2px);
+    border: 1px solid var(--islands-border);
+  }
+}
